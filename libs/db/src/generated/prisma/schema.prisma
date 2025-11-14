@@ -1,0 +1,98 @@
+// AI-Powered Support Ticket Triage Dashboard - Database Schema
+// This is the single source of truth for the data model
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+// Ticket lifecycle states
+enum TicketStatus {
+  PENDING_TRIAGE // Initial state, awaiting AI processing
+  OPEN // Triaged and ready for human review
+  IN_PROGRESS // Being worked on by support staff
+  CLOSED // Resolved
+}
+
+// AI-determined priority levels
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// AI-determined support categories
+enum TicketCategory {
+  BUG_REPORT
+  FEATURE_REQUEST
+  BILLING_ISSUE
+  GENERAL_QUERY
+  SECURITY
+}
+
+// User model - represents ticket submitters
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  tickets Ticket[] @relation("SubmittedBy")
+
+  @@map("users")
+}
+
+// Ticket model - core support ticket entity
+model Ticket {
+  id        String       @id @default(cuid())
+  title     String
+  body      String
+  status    TicketStatus @default(PENDING_TRIAGE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  // Foreign keys
+  submitterId String
+  submitter   User   @relation("SubmittedBy", fields: [submitterId], references: [id])
+
+  // Relations
+  triageResult TriageResult?
+
+  @@index([status])
+  @@index([submitterId])
+  @@index([createdAt])
+  @@map("tickets")
+}
+
+// TriageResult model - stores AI-generated triage data
+// Separated from Ticket for clean schema and optional AI fields
+model TriageResult {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Foreign keys
+  ticketId String @unique
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  // AI-generated fields
+  summary  String?
+  priority TicketPriority?
+  category TicketCategory?
+
+  // Model metadata for auditing and fine-tuning
+  classificationConfidence Float? // Confidence score (0-1) from classification model
+  classificationModel      String? // e.g., "distilbert-base-uncased"
+  summarizationModel       String? // e.g., "llama3:8b" or "mistral:7b"
+
+  @@index([ticketId])
+  @@map("triage_results")
+}

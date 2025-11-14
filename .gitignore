@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+pnpm-lock.yaml
+
+# Build outputs
+dist
+build
+.next
+.nx
+tmp
+
+# Environment variables
+.env
+.env.local
+.env*.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Testing
+coverage
+*.tsbuildinfo
+
+# Database
+*.db
+*.db-journal
+libs/db/prisma/dev.db
+libs/db/prisma/dev.db-journal
+
+# Cache
+.cache
+.eslintcache
+.stylelintcache

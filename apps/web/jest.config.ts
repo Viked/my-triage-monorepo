@@ -1,0 +1,19 @@
+/* eslint-disable */
+export default {
+  displayName: 'web',
+  preset: '../../jest.preset.js',
+  transform: {
+    '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',
+    '^.+\\.[tj]sx?$': ['babel-jest', { presets: ['@nx/next/babel'] }],
+  },
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
+  coverageDirectory: '../../coverage/apps/web',
+  setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
+  testEnvironment: 'jsdom',
+  testMatch: [
+    '<rootDir>/test/**/*.spec.{ts,tsx}',
+    '<rootDir>/test/**/*.test.{ts,tsx}',
+    '<rootDir>/src/**/*.spec.{ts,tsx}',
+    '<rootDir>/src/**/*.test.{ts,tsx}',
+  ],
+};
